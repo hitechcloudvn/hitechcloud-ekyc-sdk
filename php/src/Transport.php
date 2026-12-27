@@ -21,7 +21,7 @@ final class Transport
     public const ENV_URL = 'HITECHCLOUD_EKYC_URL';
     public const ENV_KEY = 'HITECHCLOUD_EKYC_KEY';
     public const ENV_SECRET = 'HITECHCLOUD_EKYC_SECRET';
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.2.1';
     public const USER_AGENT = 'hitechcloud-ekyc-php/' . self::VERSION;
     private const RETRYABLE_STATUS = [429, 502, 503, 504];
 
