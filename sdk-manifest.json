@@ -1,0 +1,226 @@
+{
+  "key": "ekyc",
+  "title": "HiTechCloud eKYC API",
+  "summary_en": "Document reading (ID card / passport) and face matching for your own onboarding flows. It is a reading and matching tool, not an electronic authentication service under Decree 69/2024/ND-CP; you must obtain the data subject's consent.",
+  "summary_vi": "Đọc giấy tờ (CCCD/hộ chiếu) và so khớp khuôn mặt cho luồng của bạn. Đây là công cụ đọc và so khớp, không phải dịch vụ xác thực điện tử theo Nghị định 69/2024/NĐ-CP; bạn phải lấy đồng ý của chủ thể dữ liệu.",
+  "products": [
+    "/ekyc-dinh-danh-dien-tu"
+  ],
+  "portal": "https://ekyc.hitechcloud.vn",
+  "docs": "https://developers.hitechcloud.vn/tai-lieu/ekyc-dinh-danh-dien-tu",
+  "base_url": "https://ekyc-api.hitechcloud.vn/v1",
+  "env_prefix": "HITECHCLOUD_EKYC",
+  "auth": {
+    "type": "hmac",
+    "key_header": "X-HiTechCloud-Key-Id",
+    "timestamp_header": "X-HiTechCloud-Timestamp",
+    "nonce_header": "X-HiTechCloud-Nonce",
+    "signature_header": "X-HiTechCloud-Signature",
+    "path_includes_base_path": true,
+    "timestamp_unit": "s",
+    "signature_encoding": "hex",
+    "canonical": "METHOD\\nREQUEST_TARGET\\nTS\\nNONCE\\nSHA256HEX(BODY)",
+    "canonical_notes": "HMAC-SHA256, key = UTF-8 bytes of the secret string as shown once in the portal (not decoded). REQUEST_TARGET is the raw request target exactly as sent on the wire: path including the /v1 prefix, plus '?' and the raw query string only if a query is present (no sorting, no re-encoding). METHOD is the uppercase HTTP method. TS = unix seconds (decimal digits), accepted within ±300 s. NONCE = 16–64 hex chars, signed exactly as sent (case preserved); replay check is per key on the lowercased nonce, remembered until TS+600 s. SHA256HEX(BODY) = lowercase hex SHA-256 of the raw body bytes (empty body → e3b0c442…b855). Signature compared case-insensitively; send lowercase hex.",
+    "key_hint": "hcek_<20 hex> (key id) + secret (URL-safe base64 string, shown once)"
+  },
+  "idempotency_header": null,
+  "error_format": "{\"ok\":false,\"error\":\"<code>\"}",
+  "response_envelope": "{\"ok\":true,\"data\":<object>}",
+  "endpoints": [
+    {
+      "query": [],
+      "body": "json",
+      "body_fields": [
+        {
+          "name": "doc_type",
+          "type": "string",
+          "required": true,
+          "description": "id_card | passport"
+        },
+        {
+          "name": "reference",
+          "type": "string",
+          "required": false,
+          "description": "Your reference, ^[A-Za-z0-9_.:-]{1,64}$"
+        },
+        {
+          "name": "consent",
+          "type": "object",
+          "required": true,
+          "description": "{reference: string ^[A-Za-z0-9_.:-]{1,64}$ (required), obtained: true (must be literal true)}"
+        }
+      ],
+      "response": "json",
+      "idempotent": false,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "createSession",
+      "group": "sessions",
+      "method": "POST",
+      "path": "/sessions",
+      "summary_en": "Create a verification session (201).",
+      "summary_vi": "Tạo phiên xác minh (201).",
+      "response_status": 201,
+      "errors": [
+        "422 invalid_doc_type",
+        "422 invalid_reference",
+        "422 consent_reference_required",
+        "422 consent_not_confirmed",
+        "429 too_many_live_sessions",
+        "413 too_large (JSON > 64 KiB)"
+      ]
+    },
+    {
+      "query": [],
+      "body": "binary",
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "uploadImage",
+      "group": "sessions",
+      "method": "PUT",
+      "path": "/sessions/{id}/images/{kind}",
+      "summary_en": "Upload one raw image for the session. kind: front|back|selfie (id_card) or passport|selfie (passport).",
+      "summary_vi": "Tải một ảnh thô cho phiên. kind: front|back|selfie (id_card) hoặc passport|selfie (passport).",
+      "path_params": [
+        {
+          "name": "id",
+          "pattern": "^ses_[0-9a-f]{32}$"
+        },
+        {
+          "name": "kind",
+          "enum": [
+            "front",
+            "back",
+            "passport",
+            "selfie"
+          ]
+        }
+      ],
+      "content_types": [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/heic",
+        "image/heif"
+      ],
+      "max_body_bytes": 10485760,
+      "errors": [
+        "415 unsupported_media_type",
+        "413 image_too_large",
+        "422 invalid_image_kind",
+        "409 session_not_open",
+        "422 image_rejected",
+        "503 engine_unavailable",
+        "404 not_found",
+        "410 expired|deleted"
+      ]
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "verifySession",
+      "group": "sessions",
+      "method": "POST",
+      "path": "/sessions/{id}/verify",
+      "summary_en": "Queue the check (202). Re-calling while queued/verifying/verified returns the current state.",
+      "summary_vi": "Xếp hàng xử lý (202). Gọi lại khi đang queued/verifying/verified trả trạng thái hiện tại.",
+      "path_params": [
+        {
+          "name": "id",
+          "pattern": "^ses_[0-9a-f]{32}$"
+        }
+      ],
+      "response_status": 202,
+      "errors": [
+        "409 session_failed",
+        "429 monthly_quota_exceeded",
+        "429 tenant_queue_full",
+        "503 queue_full"
+      ]
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "getSession",
+      "group": "sessions",
+      "method": "GET",
+      "path": "/sessions/{id}",
+      "summary_en": "Session status (open|queued|verifying|verified|failed) with result when verified; poll until verified or failed.",
+      "summary_vi": "Trạng thái phiên (open|queued|verifying|verified|failed), kèm kết quả khi verified; thăm dò tới verified hoặc failed.",
+      "path_params": [
+        {
+          "name": "id",
+          "pattern": "^ses_[0-9a-f]{32}$"
+        }
+      ],
+      "response_fields": [
+        "session_id",
+        "reference",
+        "doc_type",
+        "status",
+        "required_images",
+        "optional_images",
+        "decision_suggested",
+        "error",
+        "created_at",
+        "expires_at",
+        "queue_position?",
+        "result?"
+      ]
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "deleteSession",
+      "group": "sessions",
+      "method": "DELETE",
+      "path": "/sessions/{id}",
+      "summary_en": "Erase the session and its images now.",
+      "summary_vi": "Xoá phiên và ảnh ngay.",
+      "path_params": [
+        {
+          "name": "id",
+          "pattern": "^ses_[0-9a-f]{32}$"
+        }
+      ]
+    },
+    {
+      "query": [],
+      "body": null,
+      "body_fields": [],
+      "response": "json",
+      "idempotent": true,
+      "requires_idempotency_key": false,
+      "dangerous": false,
+      "id": "getUsage",
+      "group": "usage",
+      "method": "GET",
+      "path": "/usage",
+      "summary_en": "This month's usage, plan and data retention hours.",
+      "summary_vi": "Mức dùng tháng này, gói và số giờ lưu dữ liệu."
+    }
+  ],
+  "webhook": null,
+  "webhook_notes": "No webhooks: poll GET /sessions/{id}.",
+  "rate_limits_en": "Default plan: 30 signed requests/min per service (plan ceiling 120), 100 verifications/month, 3 keys; at most 5 queued verifications per service; live sessions capped at 50 × rate_per_minute. Edge limits per IP: 10 req/s (burst 20), image uploads 4 req/s (burst 8), unsigned requests 30/min, 20 concurrent connections. Data auto-deleted after 24 h by default (configurable 1–720 h in the portal).",
+  "rate_limits_vi": "Gói mặc định: 30 yêu cầu ký/phút mỗi dịch vụ (trần 120), 100 lượt xác minh/tháng, 3 khoá; tối đa 5 lượt chờ xử lý mỗi dịch vụ; số phiên còn sống tối đa 50 × rate_per_minute. Giới hạn biên theo IP: 10 yêu cầu/giây (burst 20), tải ảnh 4/giây (burst 8), yêu cầu không ký 30/phút, 20 kết nối đồng thời. Dữ liệu tự xoá sau 24 giờ (đặt 1–720 giờ trong portal).",
+  "sandbox": false
+}
