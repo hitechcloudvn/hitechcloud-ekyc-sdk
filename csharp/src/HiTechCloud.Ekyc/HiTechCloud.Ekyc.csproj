@@ -9,7 +9,7 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <RootNamespace>HiTechCloud.Ekyc</RootNamespace>
     <PackageId>HiTechCloud.Ekyc</PackageId>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <Authors>HiTechCloud</Authors>
     <Company>HiTechCloud</Company>
     <Description>Official .NET SDK for HiTechCloud eKYC API</Description>
