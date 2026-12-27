@@ -4,7 +4,7 @@ Official Rust SDK for HiTechCloud eKYC API. Async (Tokio + reqwest with rustls);
 
 ```toml
 [dependencies]
-hitechcloud-ekyc = { git = "https://github.com/hitechcloudvn/hitechcloud-ekyc-sdk" }
+hitechcloud-ekyc = "0.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
