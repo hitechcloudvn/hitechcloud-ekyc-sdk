@@ -1,6 +1,6 @@
 # HiTechCloud eKYC API — Java SDK
 
-Maven coordinates: `vn.hitechcloud:hitechcloud-ekyc:0.1.0` (Java 17+).
+Maven coordinates: `vn.hitechcloud:hitechcloud-ekyc:0.2.0` (Java 17+).
 
 ```java
 EkycClient client = ClientOptions.builder()
