@@ -1,36 +1,32 @@
-> **English** | [Tiếng Việt](README.vi.md)
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="HiTechCloud eKYC API SDK: Read ID documents and compare faces in your own onboarding flow, from 11 languages"></p>
 
 # HiTechCloud eKYC API SDK
+
+**English** · [Tiếng Việt](README.vi.md)
+
+Client libraries for the HiTechCloud eKYC API: upload photos of a citizen ID card or passport and a face, then read the extracted fields and the match result. For products that check documents during sign-up. You need an API key with a signing secret and the consent of the person in the photos.
+
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/hitechcloud-ekyc-sdk-en.pptx), [PDF](docs/presentation/hitechcloud-ekyc-sdk-en.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="One session per person: Upload images; Read the document; Compare faces; Delete on request; One API in 11 languages; Requests are signed for you"></p>
+
+## How it works
+
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Create a session → Upload photos → Verify and poll → Delete"></p>
+
+## At a glance
 
 [![CI](https://github.com/hitechcloudvn/hitechcloud-ekyc-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/hitechcloudvn/hitechcloud-ekyc-sdk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Document reading (ID card / passport) and face matching for your own onboarding flows. It is a reading and matching tool, not an electronic authentication service under Decree 69/2024/ND-CP; you must obtain the data subject's consent.
-
-Official SDKs for **HiTechCloud eKYC API** in 11 languages: TypeScript, Python, Go, PHP, Java, C#, Ruby, Rust, Kotlin, Swift, Dart. 6 endpoints in 2 groups, all generated from one manifest so every language behaves the same.
-
-| | |
-|---|---|
+| Item | Value |
+| --- | --- |
 | API base URL | `https://ekyc-api.hitechcloud.vn/v1` |
 | Authentication | HMAC-SHA256 request signature (`X-HiTechCloud-Key-Id`, `X-HiTechCloud-Timestamp`, `X-HiTechCloud-Nonce`, `X-HiTechCloud-Signature`) |
 | Portal (keys, settings) | <https://ekyc.hitechcloud.vn> |
 | Documentation | <https://developers.hitechcloud.vn/tai-lieu/ekyc-dinh-danh-dien-tu> |
 | Products | [/ekyc-dinh-danh-dien-tu](https://hitechcloud.vn/ekyc-dinh-danh-dien-tu) |
 | Laravel package | [hitechcloudvn/hitechcloud-ekyc-laravel](https://github.com/hitechcloudvn/hitechcloud-ekyc-laravel) |
-
-## Configuration
-
-| Environment variable | Meaning |
-|---|---|
-| `HITECHCLOUD_EKYC_URL` | Base URL (default `https://ekyc-api.hitechcloud.vn/v1`) |
-| `HITECHCLOUD_EKYC_KEY` | API key (hcek_<20 hex> (key id) + secret (URL-safe base64 string, shown once)) |
-| `HITECHCLOUD_EKYC_SECRET` | API secret used to sign requests (never sent over the wire) |
-
-Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
-
-**Request signing.** Each attempt sends a fresh timestamp and a random 32-character hex nonce; the signature is lower-case hex HMAC-SHA256, keyed with your secret, of `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`, where TARGET is the request path including `/v1` plus `?query` when present and BODY_SHA256 is the hex SHA-256 of the exact body bytes. The server allows ±5 minutes of clock skew and rejects reused nonces.
-
-> Each key has a mandatory IP allow-list (1–20 CIDR, no wider than /16 IPv4 or /32 IPv6), checked after the signature (403 ip_not_allowed). Failed signature/key/nonce all return 401 {"error":"unauthorized"}; stale timestamp 401 stale_timestamp; reused nonce 401 replayed_request. More than 20 failed attempts per minute from one IP → 429 too_many_failures. A terminated service may still GET/DELETE during its read window.
 
 ## Install
 
@@ -100,6 +96,20 @@ final result = await client.usage.getUsage();
 
 Every language folder ([`typescript/`](typescript/), [`python/`](python/), [`go/`](go/), [`php/`](php/), [`java/`](java/), [`csharp/`](csharp/), [`ruby/`](ruby/), [`rust/`](rust/), [`kotlin/`](kotlin/), [`swift/`](swift/), [`dart/`](dart/)) has its own README, an example and tests.
 
+## Configuration
+
+| Environment variable | Meaning |
+|---|---|
+| `HITECHCLOUD_EKYC_URL` | Base URL (default `https://ekyc-api.hitechcloud.vn/v1`) |
+| `HITECHCLOUD_EKYC_KEY` | API key: key ID `hcek_…`; the secret is shown once |
+| `HITECHCLOUD_EKYC_SECRET` | API secret used to sign requests (never sent over the wire) |
+
+Every option can also be passed to the client constructor. Requests time out after 30 s. `429` responses are retried for every method and `502`/`503`/`504` or network errors only for idempotent requests (GET, or calls marked idempotent), up to 3 times, honouring `Retry-After` and otherwise using exponential backoff with jitter; a requested wait longer than 30 s is returned as an error instead.
+
+**Request signing.** Each attempt sends a fresh timestamp and a random 32-character hex nonce; the signature is lower-case hex HMAC-SHA256, keyed with your secret, of `METHOD\nTARGET\nTIMESTAMP\nNONCE\nBODY_SHA256`, where TARGET is the request path including `/v1` plus `?query` when present and BODY_SHA256 is the hex SHA-256 of the exact body bytes. The server allows ±5 minutes of clock skew and rejects reused nonces.
+
+> Every key has a mandatory IP allow-list: 1 to 20 CIDR ranges, no wider than /16 for IPv4 or /32 for IPv6. It is checked after the signature (`403 ip_not_allowed`). A wrong signature, key or nonce returns `401 unauthorized`, an old timestamp `401 stale_timestamp`, a reused nonce `401 replayed_request`. More than 20 failed attempts a minute from one IP return `429 too_many_failures`. A terminated service can still read and delete sessions during its read window.
+
 ## Endpoints
 
 | Group | Method | Path | Description |
@@ -116,6 +126,7 @@ Call any other path with the generic `request` method of each client.
 ## Errors
 
 HTTP errors raise typed errors carrying `status`, the machine-readable `code` from the response body, `message`, `body` and headers: authentication (401), permission denied (403), not found (404), conflict (409), validation (400/422), rate limit (429, with `retryAfter`) and server errors (5xx). Network failures and timeouts raise a network error. The service returns errors as `{"ok":false,"error":"<code>"}`.
+
 ## Limits
 
 Default plan: 30 signed requests/min per service (plan ceiling 120), 100 verifications/month, 3 keys; at most 5 queued verifications per service; live sessions capped at 50 × rate_per_minute. Edge limits per IP: 10 req/s (burst 20), image uploads 4 req/s (burst 8), unsigned requests 30/min, 20 concurrent connections. Data auto-deleted after 24 h by default (configurable 1–720 h in the portal).
@@ -131,3 +142,7 @@ The SDKs are generated by `hitechcloud-sdk-generator` from [`sdk-manifest.json`]
 ## License
 
 [MIT](LICENSE)
+
+## Project documents
+
+[License](LICENSE) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)
