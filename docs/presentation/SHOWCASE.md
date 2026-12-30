@@ -15,7 +15,6 @@ Download: [PowerPoint](hitechcloud-ekyc-sdk-en.pptx) · [PDF](hitechcloud-ekyc-s
 | Staff retype names and ID numbers from photos | The API returns the fields it read from the document |
 | ID photos stay in mailboxes and shared folders | A session is deleted automatically after 24 hours by default |
 | Each language in the company needs its own client code | One manifest generates 11 clients with the same groups and behaviour |
-| Timeouts and rate limits are handled differently in every script | 30 s timeout, up to 3 retries and typed errors in every language |
 
 ## One session per person
 
